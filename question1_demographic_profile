@@ -1,0 +1,28 @@
+--Question: What is the demographic profile of Synthea dataset, including age and gender distribuiton? 
+
+ALTER TABLE patients ALTER COLUMN birthdate TYPE date USING birthdate::date;
+ALTER TABLE patients ALTER COLUMN deathdate TYPE date USING deathdate::date;
+
+-- Get age and gender distribution
+--postgresql doesn't have datediff function
+--test to make sure function works 
+
+select extract(YEAR from age (current_date, birthdate)) as age from patients;
+--
+
+SELECT 
+gender,
+case
+when extract(YEAR from age (current_date, birthdate)) between 0 and 17 then 'Pediatric'
+when extract(YEAR from age (current_date, birthdate)) between 18 and 64 then 'Adult'
+else 'Senior'
+end as age_group,
+count(*) as patient_count
+from patients
+group by
+gender,
+case
+when extract(YEAR from age (current_date, birthdate)) between 0 and 17 then 'Pediatric'
+when extract(YEAR from age (current_date, birthdate)) between 18 and 64 then 'Adult'
+else 'Senior'
+end
